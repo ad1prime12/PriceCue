@@ -69,3 +69,17 @@ Supabase setup references: [redirect URLs](https://supabase.com/docs/guides/auth
 - `lib/pricing.ts` handles CSV validation, recommendations, margin calculations, and simulation.
 - `public/` contains the supplied brand asset and the mark used in navigation.
 - `supabase/` contains the database migration.
+
+
+## ABOUT PRICECUE
+## About PriceCue
+
+PriceCue is a pricing decision tool for small businesses. It combines product costs, sales trends, and competitor prices to recommend whether to raise, lower, or keep a price, or flag it for review. Each recommendation explains the factors behind it.
+
+- **Market comparison** — Compare competitor prices across different pack sizes.
+- **Margin guardrails** — Calculate the minimum selling price for a target gross margin.
+- **What-if simulator** — See how a new price affects gross profit and how many units you'd need to sell to match your current profit.
+- **Decision history and CSV exports** — Record accepted or rejected proposals and download the results.
+
+[Open PriceCue](https://pricecue.vercel.app)
+

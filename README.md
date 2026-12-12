@@ -83,3 +83,12 @@ PriceCue is a pricing decision tool for small businesses. It combines product co
 
 [Open PriceCue](https://pricecue.vercel.app)
 
+
+## DEMO
+
+
+https://github.com/user-attachments/assets/36eeafd3-33d1-4d31-9395-421ff3771079
+
+
+
+

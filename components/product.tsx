@@ -16,7 +16,7 @@ function safeSource(value:string) {
 }
 
 export function ProductDetail({sku,tab}:{sku:string;tab:string}) {
-  const {workspace,pending,mode} = useWorkspace();
+  const {workspace,pending} = useWorkspace();
   const product = workspace.products.find(p=>p.sku===sku);
   const path = `/catalogue/${encodeURIComponent(sku)}`;
   const quote = product ? evaluate(workspace,product) : null;
@@ -27,7 +27,7 @@ export function ProductDetail({sku,tab}:{sku:string;tab:string}) {
       <nav className="tabs" aria-label="Product sections">
         {[["Overview","overview"],["Competitor sources","sources"],["What-if simulator","simulator"]].map(([label,key])=><Link key={key} href={key==="overview"?path:`${path}?tab=${key}`} className={tab===key?"selected":""} aria-current={tab===key?"page":undefined}>{label}</Link>)}
       </nav>
-      {tab==="overview" && <Overview key={`${mode}-${product.sku}`} quote={quote} path={path}/>}
+      {tab==="overview" && <Overview key={product.sku} quote={quote} path={path}/>}
       {tab==="sources" && <Sources quote={quote}/>}
       {tab==="simulator" && <Simulator quote={quote} key={`${workspace.title}-${product.sku}-${quote.suggested}`}/>}
     </>}
@@ -72,7 +72,7 @@ function Overview({quote,path}:{quote:Quote;path:string}) {
 function ProductEditor({product,onCancel,onSaved}:{
   product:Quote["product"];onCancel:()=>void;onSaved:()=>void;
 }) {
-  const {mode,saving,save} = useWorkspace();
+  const {saving,save} = useWorkspace();
   const [price,setPrice] = useState(String(product.price));
   const [cost,setCost] = useState(String(product.cost));
   const [stock,setStock] = useState(String(product.stock));
@@ -90,7 +90,7 @@ function ProductEditor({product,onCancel,onSaved}:{
       setError(failure instanceof Error ? failure.message : "Could not update this product.");
     }
   }}>
-    <p className="muted">Updates apply to your {mode==="cloud"?"cloud":"browser-local"} catalogue.</p>
+    <p className="muted">Updates apply to your catalogue.</p>
     <label htmlFor="edit-price">Current pack price (₹)</label>
     <input id="edit-price" type="number" min=".01" max="1000000000" step=".01" inputMode="decimal" required autoFocus disabled={saving} value={price} onChange={event=>setPrice(event.target.value)}/>
     <label htmlFor="edit-cost">Unit cost (₹)</label>

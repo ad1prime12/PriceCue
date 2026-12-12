@@ -10,12 +10,10 @@ import { useWorkspace } from "./workspace";
 
 const browser = () => createBrowserClient(supabaseUrl!,supabaseKey!);
 function enterWorkspace() {
-  sessionStorage.setItem("pricecue.mode","cloud");
-  location.assign("/dashboard");
+  location.assign("/workspace");
 }
 
 export function Login({callbackError}:{callbackError:boolean}) {
-  const {user,pending} = useWorkspace();
   const [method,setMethod] = useState<"email"|"phone">(methods.email ? "email" : "phone");
   const [identity,setIdentity] = useState("");
   const [code,setCode] = useState("");
@@ -36,7 +34,6 @@ export function Login({callbackError}:{callbackError:boolean}) {
       });
       if (error) throw error;
       if (!data.url) throw new Error("Could not open the sign-in provider.");
-      sessionStorage.setItem("pricecue.mode","cloud");
       location.assign(data.url);
     } catch (failure) {setError((failure as Error).message);setBusy(false);}
   }
@@ -44,7 +41,6 @@ export function Login({callbackError}:{callbackError:boolean}) {
     <section className="panel auth-panel">
       <div className="metric-icon"><KeyRound size={21}/></div>
       <h1>Log in to PriceCue</h1>
-      {pending ? <p role="status">Checking account…</p> : user ? <><p className="muted">Signed in as {user}.</p><Link href="/account" className="button primary">Open account <ArrowRight size={16}/></Link></> : <>
         {!available ? <p className="muted">Connect Supabase to sign in and save to your cloud workspace.</p> : <p className="muted">Access your saved catalogue and pricing decisions.</p>}
         {hasOtp && <>
           {methods.email && methods.phone && <div className="auth-methods"><button type="button" className={method==="email"?"button primary small":"button secondary small"} aria-pressed={method==="email"} disabled={busy} onClick={()=>switchMethod("email")}>Email</button><button type="button" className={method==="phone"?"button primary small":"button secondary small"} aria-pressed={method==="phone"} disabled={busy} onClick={()=>switchMethod("phone")}>Phone</button></div>}
@@ -62,7 +58,6 @@ export function Login({callbackError}:{callbackError:boolean}) {
                   options:{emailRedirectTo:`${location.origin}/auth/callback`}
                 });
                 if (error) throw error;
-                sessionStorage.setItem("pricecue.mode","cloud");
                 setNotice("Sign-in link sent. Open it in this same browser.");
               } else {
                 const phone = identity.trim().replace(/[\s()-]/g,"");
@@ -98,21 +93,19 @@ export function Login({callbackError}:{callbackError:boolean}) {
         </div>}
         <Note message={notice}/>
         <Note message={error} error/>
-        <Link href="/import" className="text-link auth-local">Import data without signing in <ArrowRight size={16}/></Link>
-      </>}
     </section>
   </div>;
 }
 
 export function Account() {
-  const {user,pending,error,switchMode} = useWorkspace();
+  const {user,pending,error} = useWorkspace();
   const [message,setMessage]=useState("");
   const [busy,setBusy]=useState(false);
   return <div className="container auth-page">{pending ? <Loading/> :
     <section className="panel auth-panel"><h1>Account</h1><Note message={error || message} error/>
-      {user ? <><p className="muted">{user}</p><div className="actions"><Link className="button primary" href="/dashboard" onClick={()=>switchMode("cloud")}>Open cloud workspace</Link><button disabled={busy} className="button secondary" onClick={async()=>{
+      {user ? <><p className="muted">{user}</p><div className="actions"><Link className="button primary" href="/workspace">Open workspace</Link><button disabled={busy} className="button secondary" onClick={async()=>{
         setBusy(true);
-        try{const {error}=await browser().auth.signOut();if(error)throw error;sessionStorage.removeItem("pricecue.mode");location.assign("/");}catch(failure){setMessage((failure as Error).message);}finally{setBusy(false);}
+        try{const {error}=await browser().auth.signOut();if(error)throw error;location.assign("/");}catch(failure){setMessage((failure as Error).message);}finally{setBusy(false);}
       }}><LogOut size={15}/> Sign out</button></div></> : <Link className="button primary" href="/login">Log in <ArrowRight size={16}/></Link>}
     </section>}
   </div>;

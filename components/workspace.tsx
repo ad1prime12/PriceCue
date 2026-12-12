@@ -1,73 +1,69 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { type Command, type Workspace, applyCommand, emptyWorkspace } from "@/lib/pricing";
-import { authEnabled } from "@/lib/auth-config";
+import { type Command, type Workspace, emptyWorkspace } from "@/lib/pricing";
 
-type Cloud = {user: string; workspace: Workspace; version: number};
-type Mode = "local" | "cloud";
-type Store = { workspace:Workspace; pending:boolean; mode:Mode; user:string|null; error:string; saving:boolean; switchMode:(mode:Mode)=>void; save:(command:Command)=>Promise<void> };
+type Cloud = {user:string; workspace:Workspace; version:number};
+type Store = {
+  workspace:Workspace;
+  pending:boolean;
+  user:string|null;
+  error:string;
+  saving:boolean;
+  save:(command:Command)=>Promise<void>;
+};
 const Context = createContext<Store|null>(null);
-const localKey = "pricecue.local.v1";
-
-function readWorkspace(key:string, fallback:Workspace) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) as Workspace : fallback;
-  } catch { return fallback; }
-}
 
 export function WorkspaceProvider({children}:{children:ReactNode}) {
-  const [local,setLocal] = useState(emptyWorkspace);
   const [cloud,setCloud] = useState<Cloud|null>(null);
-  const [mode,setMode] = useState<Mode>("local");
   const [pending,setPending] = useState(true);
   const [saving,setSaving] = useState(false);
   const [error,setError] = useState("");
+  const [empty] = useState(emptyWorkspace);
   const writing = useRef(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    setLocal(readWorkspace(localKey,emptyWorkspace()));
-    if (!authEnabled) { setPending(false); return; }
-    fetch("/api/workspace",{cache:"no-store"}).then(async response => {
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error);
-      if (result.user && !cancelled) {
-        setCloud(result);
-        if (sessionStorage.getItem("pricecue.mode") !== "local") setMode("cloud");
+  useEffect(()=>{
+    const controller = new AbortController();
+    fetch("/api/workspace",{cache:"no-store",signal:controller.signal}).then(async response=>{
+      if (response.status===401) {
+        location.replace("/login");
+        return;
       }
-    }).catch(failure => { if (!cancelled) setError(failure.message || "Could not load your account."); })
-      .finally(() => { if (!cancelled) setPending(false); });
-    return () => { cancelled = true; };
-  }, []);
-
-  function switchMode(next:Mode) {
-    if (next === "cloud" && !cloud) return;
-    sessionStorage.setItem("pricecue.mode",next);
-    setMode(next);
-  }
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not load your workspace.");
+      if (!controller.signal.aborted) setCloud(data);
+    }).catch(failure=>{
+      if (!controller.signal.aborted) setError(failure.message || "Could not load your workspace.");
+    }).finally(()=>{
+      if (!controller.signal.aborted) setPending(false);
+    });
+    return ()=>controller.abort();
+  },[]);
 
   async function save(command:Command) {
-    if (pending || writing.current) throw new Error("Please wait for the current operation.");
+    if (!cloud || pending || writing.current) throw new Error("Your workspace is not ready. Refresh and try again.");
     writing.current = true;
     setSaving(true);
     try {
-      if (mode === "cloud" && cloud) {
-        const response = await fetch("/api/workspace",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({command,version:cloud.version})});
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error);
-        setCloud(result);
-        return;
+      const response = await fetch("/api/workspace",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({command,version:cloud.version})
+      });
+      if (response.status===401) {
+        location.replace("/login");
+        throw new Error("Your session ended. Sign in again to save changes.");
       }
-      const updated = applyCommand(local,command);
-      localStorage.setItem(localKey,JSON.stringify(updated));
-      setLocal(updated);
-    } finally { writing.current = false; setSaving(false); }
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not save your changes.");
+      setCloud(data);
+    } finally {
+      writing.current = false;
+      setSaving(false);
+    }
   }
 
-  const workspace = mode === "cloud" && cloud ? cloud.workspace : local;
-  return <Context.Provider value={{workspace,pending,mode,user:cloud?.user ?? null,error,saving,switchMode,save}}>{children}</Context.Provider>;
+  return <Context.Provider value={{workspace:cloud?.workspace ?? empty,pending,user:cloud?.user ?? null,error,saving,save}}>{children}</Context.Provider>;
 }
 
 export function useWorkspace() {

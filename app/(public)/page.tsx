@@ -9,7 +9,7 @@ export default function Home() {
         <div className="eyebrow"><Waypoints size={16}/> Pricing tools for independent brands</div>
         <h1>Know which prices to change, <em>and why.</em></h1>
         <p>Compare your prices to the market, protect your margins, and see how many units a new price would need to sell.</p>
-        <div className="actions"><Link className="button primary" href="/import">Import your data <ArrowRight size={17}/></Link><Link className="button secondary" href="/login">Log in</Link></div>
+        <div className="actions"><Link className="button primary" href="/login">Log in <ArrowRight size={17}/></Link></div>
       </div>
       <div className="hero-visual">
         <div className="hero-visual-label"><ChartNoAxesCombined size={17}/> Market comparison</div>

@@ -91,10 +91,8 @@ main { min-height: calc(100svh - 134px); }
 .page-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-end; margin: 0 0 26px; }
 .page-head p { margin-top: 9px; color: var(--muted); }
 .workspace-switch { position: relative; width: fit-content; margin-bottom: 13px; }
-.workspace-switch summary, .workspace-label { display: flex; align-items: center; width: fit-content; gap: 6px; font-weight: 660; font-size: 12px; color: var(--green); border-radius: 7px; }
-.workspace-switch summary { cursor: pointer; }
-.workspace-switch summary::-webkit-details-marker { display: none; }
-.workspace-switch summary span, .workspace-label span { padding: 1px 6px; border-radius: 4px; background: #e6f1e8; font-size: 11px; }
+.workspace-label { display: flex; align-items: center; width: fit-content; gap: 6px; font-weight: 660; font-size: 12px; color: var(--green); border-radius: 7px; }
+.workspace-label span { padding: 1px 6px; border-radius: 4px; background: #e6f1e8; font-size: 11px; }
 .panel { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 2px 4px #221f3704; min-width: 0; }
 .pad { padding: 20px; }
 .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 19px 19px 15px; gap: 10px; }
@@ -195,7 +193,6 @@ dd { font-weight: 690; }
 .auth-panel h1 { font-size: 2.45rem; margin: 10px 0; }
 .auth-panel > p { margin-bottom: 12px; }
 .auth-methods { display: flex; gap: 8px; }
-.auth-local { margin-top: 12px; }
 @keyframes appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 960px) {
   .top-inner { width: calc(100% - 36px); }
@@ -246,3 +243,11 @@ dd { font-weight: 690; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+.workspace-start { grid-template-columns: 1fr; }
+.workspace-start > div { max-width: 660px; }
+.workspace-sections { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: 13px; }
+.workspace-section { display: block; transition: border-color 160ms, background-color 160ms; }
+.workspace-section:hover { border-color: #a99be4; background: #fcfbff; }
+.workspace-section h2 { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-top: 10px; }
+.workspace-section h2 svg { color: var(--violet); }

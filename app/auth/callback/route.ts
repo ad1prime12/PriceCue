@@ -3,11 +3,14 @@ import { authEnabled } from "@/lib/auth-config";
 import { supabaseServer } from "@/lib/supabase-server";
 
 export async function GET(request: NextRequest) {
-  const code = request.nextUrl.searchParams.get("code");
+  const {searchParams} = request.nextUrl;
+  const code = searchParams.get("code");
+  const flowId = searchParams.get("sb_flow_id") ?? undefined;
+  let destination = "/login?error=callback";
   if (authEnabled && code) {
     const db = await supabaseServer();
-    const {error} = await db.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(new URL("/dashboard",request.nextUrl.origin));
+    const {data,error} = await db.auth.exchangeCodeForSession(code,{flowId});
+    if (!error && data.session) destination = "/workspace";
   }
-  return NextResponse.redirect(new URL("/login?error=callback",request.nextUrl.origin));
+  return new NextResponse(null,{status:303,headers:{Location:destination,"Cache-Control":"private, no-store"}});
 }

@@ -3,7 +3,7 @@ import { authEnabled } from "@/lib/auth-config";
 import { supabaseServer } from "@/lib/supabase-server";
 import { applyCommand, emptyWorkspace } from "@/lib/pricing";
 
-const json = (body: unknown, status = 200) => NextResponse.json(body,{status,headers:{"Cache-Control":"no-store"}});
+const json = (body: unknown, status = 200) => NextResponse.json(body,{status,headers:{"Cache-Control":"private, no-store"}});
 
 async function load() {
   if (!authEnabled) return null;
@@ -19,7 +19,7 @@ async function load() {
 export async function GET() {
   try {
     const state = await load();
-    return state ? json({user:state.user,workspace:state.workspace,version:state.version}) : json({user:null});
+    return state ? json({user:state.user,workspace:state.workspace,version:state.version}) : json({error:"Sign in to access your workspace."},401);
   } catch (error) { return json({error:(error as Error).message},500); }
 }
 

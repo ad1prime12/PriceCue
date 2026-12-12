@@ -11,19 +11,10 @@ export function Status({action}:{action:Action}) {
 }
 
 export function WorkspaceTag() {
-  const {workspace,mode,user,switchMode} = useWorkspace();
-  const label = <><Database size={15}/> {workspace.title} <span>{mode==="cloud" ? "Cloud" : "Local"}</span></>;
-  if (!user) return <div className="workspace-switch"><div className="workspace-label">{label}</div></div>;
-
-  return <details className="workspace-switch">
-    <summary>{label}</summary>
-    <div className="dropdown">
-      {(["cloud","local"] as const).map(option=><button
-        type="button" key={option} disabled={option===mode}
-        onClick={event=>{switchMode(option);event.currentTarget.closest("details")!.open=false;}}
-      >{option==="cloud" ? "Cloud workspace" : "Local workspace"}</button>)}
-    </div>
-  </details>;
+  const {workspace} = useWorkspace();
+  return <div className="workspace-switch">
+    <div className="workspace-label"><Database size={15}/> {workspace.title} <span>Cloud</span></div>
+  </div>;
 }
 
 export function Empty({title,text,link,label}:{title:string;text:string;link?:string;label?:string}) {

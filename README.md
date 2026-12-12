@@ -5,7 +5,7 @@ PriceCue is a pricing advisor for independent brands. It compares equivalent pac
 ## Run in VS Code
 
 1. Extract the ZIP. In VS Code, open the **PriceCue** folder that contains `package.json`.
-2. Install Node.js **22 or newer**. Confirm with `node --version` in the VS Code terminal.
+2. Install Node.js **22 or newer**. Confirm with `node --version` in the VS Code terminal, then configure Supabase using the steps below.
 3. Run:
 
    ```bash
@@ -14,7 +14,7 @@ PriceCue is a pricing advisor for independent brands. It compares equivalent pac
    ```
 
 4. Open [http://localhost:3000](http://localhost:3000). If Next.js prints a different port, use the address in your terminal.
-5. Click **Import your data**. Browser-local import works without Supabase. Sign in to use a cloud workspace.
+5. Click **Log in**. After signing in, the workspace home points new users to **Import data** and returning users to **Pricing overview**.
 
 For a production check, stop the development server and run `npm run build` followed by `npm start`.
 
@@ -23,10 +23,10 @@ For a production check, stop the development server and run `npm run build` foll
 1. Open **Import data** and download the three blank CSV templates if you need the column headers.
 2. Fill the catalogue with your own products and add monthly sales and observed competitor prices in the other files.
 3. Upload all three files. Click **Preview import** and review the first five catalogue rows and the row counts, then click **Confirm import**.
-4. Open **Catalogue** to inspect market evidence and proposals. Use **Dashboard → Margin settings** to set your minimum gross margin.
+4. Open **Catalogue** to inspect market evidence and proposals. Use **Overview → Margin settings** to set your minimum gross margin.
 5. Open a product with a proposal and use **What-if simulator** to model a price and record a decision.
 
-Signed-in owners can switch between cloud and local workspaces. Browser-local workspaces persist for the same site address and browser profile. Recorded decisions stay in PriceCue until you update your store.
+Catalogue data and decisions are saved to the signed-in owner’s cloud workspace. Recorded decisions stay in PriceCue until you update your store.
 
 ## CSV format and pricing rules
 
@@ -42,7 +42,7 @@ PriceCue excludes incompatible units, uncertain matches, and listings over 30 da
 
 The smallest allowed proposal is unit cost divided by one minus the target margin, rounded up to the nearest paise. The simulator’s break-even figure is the unit count required to match the latest month’s gross profit, rounded up to a whole unit. A valid import atomically replaces the catalogue, sales, and listings for the active business workspace while retaining its decision history.
 
-## Optional Supabase setup
+## Supabase setup
 
 1. Create a Supabase project. In its **SQL Editor**, run `supabase/001_workspace.sql`.
 2. Copy `.env.example` to `.env.local` in the PriceCue root. Fill in the public project URL and **publishable key**. Keep service-role and secret keys out of client environment variables.

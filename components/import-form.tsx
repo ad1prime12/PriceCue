@@ -27,18 +27,17 @@ function downloadTemplate(kind:CsvKind) {
 type Preview = {
   input: CsvFiles;
   data: ReturnType<typeof importData>;
-  mode: ReturnType<typeof useWorkspace>["mode"];
 };
 
 export function ImportForm() {
-  const {pending,saving,mode,save} = useWorkspace();
+  const {pending,saving,save} = useWorkspace();
   const [selected,setSelected] = useState<Partial<Record<CsvKind,File>>>({});
   const [preview,setPreview] = useState<Preview|null>(null);
   const [result,setResult] = useState("");
   const [error,setError] = useState("");
   const [reading,setReading] = useState(false);
   const validating = useRef(false);
-  const ready = preview?.mode === mode ? preview : null;
+  const ready = preview;
 
   async function validate(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -57,7 +56,7 @@ export function ImportForm() {
         return [kind,(await file.text()).replace(/^\uFEFF/,"")] as const;
       }));
       const input = Object.fromEntries(entries) as CsvFiles;
-      setPreview({input,data:importData(input),mode});
+      setPreview({input,data:importData(input)});
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Could not read the CSV files.");
     } finally {
@@ -104,7 +103,7 @@ export function ImportForm() {
         <div>
           <h2>{ready ? "Review your import" : "Validate your files"}</h2>
           <p className="muted">{ready
-            ? `Confirm to replace products, sales, and listings in your ${mode==="cloud" ? "cloud" : "browser-local"} workspace. Previous decisions stay in your history.`
+            ? "Confirm to replace products, sales, and listings in your workspace. Previous decisions stay in your history."
             : "Check the CSV files and review a preview before saving."}</p>
         </div>
         {!ready && <button className="button primary" disabled={reading || saving}>{reading ? "Validating…" : "Preview import"} <ArrowRight size={17}/></button>}
@@ -112,7 +111,6 @@ export function ImportForm() {
         <div className="result-message">
           <Note message={error} error/>
           <Note message={result}/>
-          {preview && !ready && <Note message="The active workspace changed. Preview the files again before importing." error/>}
           {ready && <>
             <Note message={`Ready to import ${ready.data.products.length} products, ${ready.data.sales.length} sales rows, and ${ready.data.listings.length} competitor listings.`}/>
             {ready.data.listings.some(listing=>listing.synthetic) && <p className="muted">Some competitor listings in these files are marked synthetic.</p>}
